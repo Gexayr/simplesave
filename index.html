@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SimpleSave documentation</title>
+<meta name="claude:search" content="Documentation for SimpleSave, a Blueprint save and load plugin for Unreal Engine 5. A quick start guide and a full API reference for the async save nodes, slots, saveable actors, autosave and save versioning, on one page with section links and copyable code.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=JetBrains+Mono:wght@400&display=swap">
+<style>
+:root{color-scheme:light dark;
+  --bg:light-dark(#ffffff,#0c1424);--ink:light-dark(#141b2b,#e6ecf6);--muted:light-dark(#55627a,#9fb0cc);
+  --line:light-dark(#dfe5ef,#22314d);--panel:light-dark(#f3f6fb,#121d33);--blue:#4f9dff;--link:light-dark(#1f6fe0,#7db6ff);
+  --band:#10192b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,"Segoe UI",Arial,sans-serif;overflow-x:clip}
+a{color:var(--link)}
+.band{padding-block:clamp(28px,4vw,64px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header{background:radial-gradient(circle at 80% 20%,#1d3560 0%,var(--band) 60%);color:#eef3fb}
+header .wrap{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:48px;align-items:center}
+.brand{display:flex;align-items:center;gap:14px;font-weight:600;color:#9fb0cc}
+.brand svg{width:48px;height:48px}
+h1{font-size:clamp(34px,5vw,52px);line-height:1.05;margin:22px 0 14px;letter-spacing:-0.5px}
+header p{font-size:18px;color:#b9c6dc;margin:0 0 22px;max-width:60ch}
+.meta{display:flex;flex-wrap:wrap;gap:10px}
+.meta span{border:1px solid rgba(79,157,255,.5);background:rgba(79,157,255,.14);border-radius:30px;padding:6px 14px;font-size:14px}
+.node{background:#1b2436;border:2px solid #2c3a55;border-radius:14px;box-shadow:0 24px 60px rgba(0,0,0,.5);overflow:hidden;font-size:16px;color:#d6deec}
+.node .hd{background:linear-gradient(90deg,#2f5fa8,#24467c);padding:14px 18px;font-weight:600;color:#fff}
+.node .bd{display:flex;justify-content:space-between;padding:16px 18px 20px;gap:16px}
+.pins{display:flex;flex-direction:column;gap:14px}.pins.o{align-items:flex-end}
+.pin{display:flex;align-items:center;gap:10px}
+.ex{width:0;height:0;border-top:9px solid transparent;border-bottom:9px solid transparent;border-left:13px solid #fff}
+.dot{width:15px;height:15px;border-radius:50%;border:3px solid #f048b4}.dot.b{border-color:#4fb6ff}
+.ok{color:#7ee0a1;font-weight:600}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav .scroll{display:flex;gap:6px;padding:10px max(5vw,16px);max-width:1240px;margin:0 auto}
+nav a{flex:none;text-decoration:none;color:var(--ink);font-size:14px;padding:8px 12px;border-radius:8px;min-height:36px}
+nav a:hover,nav a:focus-visible{background:var(--panel);outline:none}
+nav a.part{font-weight:700;color:var(--link)}
+main .wrap{max-width:860px}
+section+section{border-top:1px solid var(--line);margin-top:56px;padding-top:24px}
+.doc h1{font-size:clamp(30px,4vw,42px);margin:24px 0 12px}
+.doc h2{font-size:26px;line-height:1.2;margin:44px 0 10px}
+.doc h3{font-size:19px;margin:30px 0 8px}
+.doc p,.doc li{max-width:70ch}
+.doc code{font-family:"JetBrains Mono",Consolas,monospace;font-size:14px;background:var(--panel);border:1px solid var(--line);border-radius:5px;padding:1px 5px}
+.doc pre{position:relative;background:#0f1729;color:#dfe7f5;border-radius:10px;padding:16px 18px;font-size:14px;line-height:1.5}
+.doc pre code{background:none;border:0;padding:0;color:inherit;overflow-wrap:normal}
+.copy{position:absolute;top:8px;right:8px;font:600 13px Inter,sans-serif;color:#dfe7f5;background:#22314d;border:0;border-radius:6px;padding:6px 10px;min-height:32px;cursor:pointer}
+.copy:focus-visible{outline:2px solid var(--blue)}
+.doc table{border-collapse:collapse;width:100%;font-size:15px}
+.doc th,.doc td{text-align:left;vertical-align:top;padding:9px 12px;border-bottom:1px solid var(--line)}
+.doc th{background:var(--panel);font-weight:600}
+.doc blockquote{margin:16px 0;padding:10px 16px;border-left:4px solid var(--blue);background:var(--panel);border-radius:0 8px 8px 0}
+.doc hr{border:0;border-top:1px solid var(--line);margin:32px 0}
+pre,.scroll{overflow-x:auto}
+footer{color:var(--muted);font-size:14px;border-top:1px solid var(--line);margin-top:64px}
+@media(max-width:760px){header .wrap{grid-template-columns:minmax(0,1fr)}.node{max-width:420px}}
+@media(max-width:600px){table{font-size:13px}}
+</style>
+</head>
+<body>
+<header class="band">
+  <div class="wrap">
+    <div>
+      <div class="brand">
+        <svg viewBox="0 0 128 128" aria-hidden="true"><rect width="128" height="128" rx="24" fill="#10192b"/><rect x="34" y="20" width="68" height="56" rx="10" fill="#2a4a7a"/><rect x="28" y="30" width="72" height="60" rx="11" fill="#3b6db3"/><rect x="22" y="40" width="78" height="66" rx="12" fill="#4f9dff"/><path d="M61 54 v22 M51 67 l10 10 l10 -10" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><rect x="40" y="86" width="42" height="7" rx="3.5" fill="#fff"/></svg>
+        SimpleSave
+      </div>
+      <h1>SimpleSave documentation</h1>
+      <p>Save and load your whole game from Blueprints: mark variables SaveGame, add one component, and use async nodes with Saved and Failed pins. Start with the quick start; the API reference lists every node.</p>
+      <div class="meta"><span>Version 1.0.0</span><span>Unreal Engine 5.8</span><span>Blueprints and C++</span></div>
+    </div>
+    <div class="node" aria-hidden="true">
+      <div class="hd">Save To Slot (Async)</div>
+      <div class="bd">
+        <div class="pins"><div class="pin"><span class="ex"></span></div><div class="pin"><span class="dot"></span>Slot Name</div><div class="pin"><span class="dot b"></span>Slot Data</div></div>
+        <div class="pins o"><div class="pin"><span class="ex"></span></div><div class="pin ok">Saved<span class="ex"></span></div><div class="pin">Failed<span class="ex"></span></div><div class="pin">Slot Name<span class="dot"></span></div></div>
+      </div>
+    </div>
+  </div>
+</header>
+<nav><div class="scroll" id="toc"><a class="part" href="#quick-start">Quick start</a><a class="part" href="#api-reference">API reference</a></div></nav>
+<main class="band">
+  <div class="wrap">
+    <section class="doc" id="quick-start">
+<h1>SimpleSave — Quick Start</h1>
+<p>SimpleSave saves and loads your game from Blueprints. You mark the variables you want saved, and SimpleSave writes them to disk on a background thread, so the game does not hitch. It reads them back, and it upgrades old saves when your game changes.</p>
+<p>This guide takes about ten minutes. For every node and setting, see the <a href="#api-reference">API Reference</a>.</p>
+<hr>
+<h2>1. Enable the plugin</h2>
+<ol><li>Open <strong>Edit &gt; Plugins</strong>, search for <strong>SimpleSave</strong>, tick it, and restart the editor.</li><li>Open <strong>Edit &gt; Project Settings &gt; Plugins &gt; SimpleSave</strong> to see the settings. The defaults are fine to start with.</li></ol>
+<h2>2. Play the demo</h2>
+<ol><li>In the Content Browser, open <strong>Settings</strong> and tick <strong>Show Plugin Content</strong>.</li><li>Open <strong>SimpleSave Content &gt; Demo &gt; L_SimpleSaveDemo</strong> and press <strong>Play</strong>.</li></ol>
+<table><thead><tr><th>Key</th><th>What it does</th></tr></thead><tbody><tr><td>WASD + mouse</td><td>Fly around</td></tr><tr><td>Fly through a shape</td><td>Pick it up (it is added to your inventory)</td></tr><tr><td>1</td><td>Save</td></tr><tr><td>2</td><td>Load</td></tr><tr><td>3</td><td>List the save slots on disk</td></tr><tr><td>4</td><td>Delete the save</td></tr><tr><td>R</td><td>Restart the level (then press 2 to load into it)</td></tr></tbody></table>
+<p>To see how it works, open <strong>BP_SimpleSaveDemo_Pawn</strong> and <strong>BP_SimpleSaveDemo_Pickup</strong>. Every part of their event graphs has a comment that explains it.</p>
+<h2>3. Save your own actor</h2>
+<p>Take a player character that has a <code>Health</code> float and an <code>Inventory</code> array.</p>
+<p><strong>Make it saveable.</strong> Open the character Blueprint, click <strong>Add</strong>, and add a <strong>SimpleSave Saveable</strong> component. Your player is spawned at runtime, so set the component's <strong>Save Id</strong> to <code>Player</code>. Actors placed in the level don't need a Save Id.</p>
+<p><strong>Choose what to save.</strong> Select the <code>Health</code> variable. In the Details panel, expand the advanced options of the <strong>Variable</strong> section (the small arrow at its bottom) and tick <strong>SaveGame</strong>. Do the same for <code>Inventory</code>. Only variables marked SaveGame are saved.</p>
+<blockquote><p><strong>Using structs?</strong> Members of a struct need their own SaveGame tick. In a Blueprint struct, select each member and tick SaveGame in its advanced options. SimpleSave logs a warning if a SaveGame struct has no SaveGame members.</p>
+</blockquote>
+<p><strong>Save the position.</strong> SimpleSave saves variables, not the actor's transform. To save a position, copy it into a SaveGame variable just before saving and apply it after loading. Use the component's two events:</p>
+<ul><li><strong>On Pre Save</strong>: set <code>SavedLocation</code> to <strong>Get Actor Location</strong>.</li><li><strong>On Post Load</strong>: <strong>Set Actor Location</strong> to <code>SavedLocation</code>.</li></ul>
+<p><strong>Save and load.</strong> Use these nodes anywhere in an event graph, such as a key press or a menu button:</p>
+<ul><li><strong>Save To Slot (Async)</strong>: leave <strong>Slot Name</strong> and <strong>Slot Data</strong> empty. It saves to the default slot and captures every saveable actor in the level. It fires <strong>Saved</strong> or <strong>Failed</strong> when done.</li><li><strong>Load From Slot (Async)</strong>: leave <strong>Slot Name</strong> empty. Every saveable actor in the level gets its variables back, then its <strong>On Post Load</strong> runs. It fires <strong>Loaded</strong> or <strong>Failed</strong> when done.</li></ul>
+<p>That's it. The disk work happens off the game thread, so these nodes never hitch the game.</p>
+<h2>4. Save game-wide values without an actor</h2>
+<p>For values that don't belong to an actor, such as an unlocked level, play time or options, use the key/value store on the current slot data:</p>
+<ol><li><strong>Get SimpleSaveSubsystem</strong>, then <strong>Get Current Slot Data</strong>.</li><li><strong>Set Int</strong>, <strong>Set Bool</strong>, <strong>Set String</strong> and similar nodes, each with a name of your choice.</li><li>Save as usual. After a load, read the values back with <strong>Get Int</strong> and the other Get nodes. Each Get node has a default value for when the key is missing.</li></ol>
+<p>To use typed variables instead of names, create a Blueprint child of <strong>SimpleSave Slot Data</strong>, add SaveGame variables to it, and create it with <strong>Create Slot Data</strong> (pass your class). Then pass it to <strong>Set Current Slot Data</strong>.</p>
+<h2>5. Build a save/load menu</h2>
+<ul><li><strong>Get All Slots (Async)</strong> returns the metadata of every slot on disk, newest first, without loading any game data: slot name, display name, time saved (UTC), play time, screenshot path and game version.</li><li>To label a slot in the menu, set <strong>Metadata &gt; Display Name</strong> on the slot data before saving.</li><li>Save to a named slot (<code>Slot1</code>, <code>Slot2</code> and so on) by filling in <strong>Slot Name</strong>, and load it the same way.</li><li>Delete with <strong>Delete Slot (Async)</strong>, and check whether a slot exists with <strong>Does Slot Exist (Async)</strong>.</li></ul>
+<p>Slot names become file names. They cannot contain <code>\ / : * ? " &lt; &gt; |</code>, cannot start with a space or end with a space or a dot, and can be at most 128 characters long.</p>
+<h2>6. Autosave</h2>
+<p>Under <strong>Project Settings &gt; Plugins &gt; SimpleSave</strong>, tick <strong>Enable Autosave</strong> and set the interval. Autosaves go to their own slot (default <code>Autosave</code>), so they never overwrite the player's save. Call <strong>Set Autosave Enabled</strong> to pause autosaving, for example in menus, and <strong>Autosave</strong> to save now, for example at a checkpoint.</p>
+<h2>7. Change your save format safely</h2>
+<p>Shipped games change. When an update changes what is saved in a way old saves need help with (a renamed key or a split value), do two things:</p>
+<ol><li>Raise <strong>Save Format Version</strong> in Project Settings by one.</li><li>Register a migration from the old version, early in the game, for example in your game instance's <strong>Init</strong> event: <strong>Get SimpleSaveSubsystem</strong>, then <strong>Register Migration</strong> with <strong>From Version</strong> set to the old version. Bind an event that edits the slot data, for example with <strong>Rename Key</strong> or <strong>Rename Saved Object</strong>, and returns true.</li></ol>
+<p>When an old slot is loaded, every step from its version up to the current one runs in order before any actor is restored. A slot saved by a newer build is refused rather than misread. If a migration returns false, the load fails and the file on disk is left untouched.</p>
+<p>Changes that need <strong>no</strong> migration:</p>
+<ul><li>adding or removing SaveGame variables on an actor;</li><li>changing a variable's numeric type (int to float, for example);</li><li>renaming a C++ property with a property redirect.</li></ul>
+<h2>8. C++</h2>
+<pre><code>#include "SimpleSaveSubsystem.h"
+
+USimpleSaveSubsystem* Saves = USimpleSaveSubsystem::Get(this);
+
+Saves-&gt;SaveToSlotAsync(TEXT(""), nullptr, [](const FString&amp; Slot, bool bSuccess)
+{
+    UE_LOG(LogTemp, Log, TEXT("Saved %s: %d"), *Slot, bSuccess);
+});
+
+Saves-&gt;AddMigration(1, [](USimpleSaveSlotData&amp; Data)
+{
+    return Data.RenameKey(TEXT("Gold"), TEXT("Coins"));
+});</code></pre>
+<p>Add <code>"SimpleSave"</code> to your module's dependencies in its <code>.Build.cs</code>. Any <code>UObject</code> becomes saveable by implementing <code>ISimpleSaveable</code> or by being passed to <code>RegisterSaveable</code>.</p>
+<h2>9. Things to know</h2>
+<ul><li><strong>Where saves live:</strong> on Windows, in <code>YourProject/Saved/SaveGames/&lt;Slot&gt;.sav</code> (in a packaged game, under the user's local app data folder). SimpleSave files can only be read by SimpleSave.</li><li><strong>Spawned actors</strong> need a fixed Save Id, and they must exist before you load. SimpleSave restores actors that are in the level. It does not spawn them.</li><li><strong>Saved data for an actor that is not in the level is kept.</strong> It is still in the slot, and it is still there after the next save.</li><li><strong>After Open Level</strong>, the new level's actors start fresh. Load the slot again, or call <strong>Restore Saveables</strong> with <strong>Get Current Slot Data</strong> to apply data that is already in memory.</li><li><strong>Renaming variables on a Slot Data subclass:</strong> in a packaged game, use a migration rather than a property redirect. Saveable actors are not affected by this.</li><li><strong>Problems are logged</strong> under <code>LogSimpleSave</code> in the Output Log, with the reason and what to do about it.</li></ul>
+</section>
+    <section class="doc" id="api-reference">
+<h1>SimpleSave — API Reference</h1>
+<p>Everything SimpleSave adds, grouped the way it appears in the Blueprint action menu (search for "SimpleSave"). New here? Start with the <a href="#quick-start">Quick Start</a>.</p>
+<p><strong>Conventions used throughout</strong></p>
+<ul><li><strong>Empty Slot Name</strong> means the <em>Default Slot Name</em> from Project Settings.</li><li><strong>Empty Slot Data</strong> (on save) means the <em>current slot data</em>.</li><li>Whatever is saved or loaded becomes the current slot data.</li><li>Every failure is logged under <code>LogSimpleSave</code> with the reason.</li></ul>
+<hr>
+<h2>Async nodes (category <em>SimpleSave</em>)</h2>
+<p>These are latent nodes for event graphs. The disk work runs on a background thread and the result comes back on the game thread through the node's output pins, so the game never hitches. Operations run one at a time, in the order they were requested, so a save followed by a load always loads what was saved.</p>
+<table><thead><tr><th>Node</th><th>Inputs</th><th>Output pins</th><th>Output values</th></tr></thead><tbody><tr><td><strong>Save To Slot (Async)</strong></td><td>Slot Name, Slot Data</td><td>Saved, Failed</td><td>Slot Name</td></tr><tr><td><strong>Load From Slot (Async)</strong></td><td>Slot Name</td><td>Loaded, Failed</td><td>Slot Name, Slot Data</td></tr><tr><td><strong>Delete Slot (Async)</strong></td><td>Slot Name</td><td>Deleted, Failed</td><td>Slot Name</td></tr><tr><td><strong>Does Slot Exist (Async)</strong></td><td>Slot Name</td><td>Exists, Missing</td><td>Slot Name</td></tr><tr><td><strong>Get All Slots (Async)</strong></td><td>—</td><td>Completed</td><td>Slots (array of Slot Metadata, newest first)</td></tr><tr><td><strong>Get Slot Metadata (Async)</strong></td><td>Slot Name</td><td>Found, NotFound</td><td>Slot Name, Metadata</td></tr></tbody></table>
+<ul><li><strong>Save</strong> captures every saveable actor and object into the slot data first (see <a href="#saveables">Saveables</a> below). It then sets the metadata's slot name, timestamp and save format version, and writes the file.</li><li><strong>Load</strong> reads the file, runs any <a href="#migrations">migrations</a>, makes the result the current slot data, and restores every saveable in the current world. <em>Failed</em> fires when the slot is missing, unreadable, from a newer game build, or rejected by a migration.</li></ul>
+<p>Each node's top (unnamed) exec pin fires right away, before the operation completes. Use it to continue without waiting.</p>
+<hr>
+<h2>SimpleSave Subsystem</h2>
+<p><code>USimpleSaveSubsystem</code>, a game instance subsystem. It survives level changes. In Blueprints use <strong>Get SimpleSaveSubsystem</strong>; in C++ use <code>USimpleSaveSubsystem::Get(WorldContextObject)</code>.</p>
+<h3>Slot data</h3>
+<table><thead><tr><th>Function</th><th>Description</th></tr></thead><tbody><tr><td><strong>Create Slot Data</strong> (Class)</td><td>A new, empty slot data object of the given class. The default class is SimpleSave Slot Data; pass your own subclass to add typed variables.</td></tr><tr><td><strong>Get Current Slot Data</strong></td><td>The slot data the game is playing with: the one last saved or loaded, or a new empty one. Never null.</td></tr><tr><td><strong>Set Current Slot Data</strong> (Slot Data)</td><td>Makes this the current slot data.</td></tr></tbody></table>
+<h3>Synchronous functions</h3>
+<p>These block until the disk work is done. Use them in loading screens or tools. In gameplay, use the async nodes.</p>
+<table><thead><tr><th>Function</th><th>Returns</th></tr></thead><tbody><tr><td><strong>Save To Slot</strong> (Slot Name, Slot Data)</td><td>True on success.</td></tr><tr><td><strong>Load From Slot</strong> (Slot Name)</td><td>The loaded slot data, or null.</td></tr><tr><td><strong>Delete Slot</strong> (Slot Name)</td><td>True if a slot was deleted.</td></tr><tr><td><strong>Does Slot Exist</strong> (Slot Name)</td><td>True if the slot is on disk.</td></tr><tr><td><strong>Get All Slots</strong></td><td>Metadata of every SimpleSave slot, newest first.</td></tr><tr><td><strong>Get Slot Metadata</strong> (Slot Name, out Metadata)</td><td>True if found. Only the metadata is read, not the game data.</td></tr></tbody></table>
+<h3>Callback versions (category <em>SimpleSave › Callbacks</em>)</h3>
+<p><strong>Save To Slot (Callback)</strong>, <strong>Load From Slot (Callback)</strong>, <strong>Delete Slot (Callback)</strong>, <strong>Does Slot Exist (Callback)</strong>, <strong>Get All Slots (Callback)</strong> and <strong>Get Slot Metadata (Callback)</strong> do the same work as the async nodes. They report through an event you bind to their <em>On Complete</em> pin instead of output pins. Latent nodes can't be placed inside Blueprint functions, but these can.</p>
+<h3>Autosave (category <em>SimpleSave › Autosave</em>)</h3>
+<table><thead><tr><th>Function</th><th>Description</th></tr></thead><tbody><tr><td><strong>Autosave</strong></td><td>Saves the current slot data to the Autosave Slot Name, in the background. Skipped while other saving or loading is in progress.</td></tr><tr><td><strong>Set Autosave Enabled</strong> (Enabled)</td><td>Starts or stops the autosave timer.</td></tr><tr><td><strong>Is Autosave Enabled</strong></td><td>True while the timer runs.</td></tr></tbody></table>
+<a id="saveables"></a>
+<h3>Saveables (category <em>SimpleSave › Saveables</em>)</h3>
+<p>A <em>saveable</em> is an actor with a <strong>SimpleSave Saveable</strong> component, an actor that implements the <strong>SimpleSave Saveable</strong> interface, or any object passed to Register Saveable. On save, each saveable's SaveGame variables are stored in the slot data under its <em>save id</em>. On load, they are written back.</p>
+<table><thead><tr><th>Function</th><th>Description</th></tr></thead><tbody><tr><td><strong>Register Saveable</strong> (Object)</td><td>Adds a non-actor object, such as a settings object or a quest manager, to the saveables.</td></tr><tr><td><strong>Unregister Saveable</strong> (Object)</td><td>Removes it. Data already in a slot is kept.</td></tr><tr><td><strong>Capture Saveables</strong> (Slot Data)</td><td>Runs On Pre Save on every saveable, then stores them. Saving does this for you. Returns the count.</td></tr><tr><td><strong>Restore Saveables</strong> (Slot Data)</td><td>Restores every saveable that has data in the slot, then runs On Post Load on each. Loading does this for you; call it yourself after opening a level to apply the current slot data there. Returns the count.</td></tr></tbody></table>
+<p><strong>Save ids</strong> are chosen in this order:</p>
+<ol><li>the component's <strong>Save Id</strong>;</li><li>the interface's <strong>Get Save Id</strong>;</li><li>the actor's name within its level.</li></ol>
+<p>Give actors spawned at runtime a fixed id. When two saveables share an id, the second one is skipped and a warning is logged.</p>
+<a id="migrations"></a>
+<h3>Versioning and migration (category <em>SimpleSave › Versioning</em>)</h3>
+<table><thead><tr><th>Function</th><th>Description</th></tr></thead><tbody><tr><td><strong>Get Save Format Version</strong></td><td>The version new slots are stamped with (Project Settings).</td></tr><tr><td><strong>Register Migration</strong> (From Version, Migration)</td><td>Registers a step that upgrades slots from <em>From Version</em> to <em>From Version + 1</em>. The event receives the slot data and returns true on success.</td></tr></tbody></table>
+<p>When a slot older than the current version is loaded, every step from its version up to the current one runs in order, before saveables are restored. Versions with no step pass straight through. Slots from a newer version are refused, and so are slots whose migration returns false. In both cases the file on disk is not changed. The upgraded data is written the next time that slot is saved.</p>
+<h3>Events</h3>
+<table><thead><tr><th>Event</th><th>Parameters</th><th>Fires</th></tr></thead><tbody><tr><td><strong>On Slot Saved</strong></td><td>Slot Name, Success</td><td>After every save, sync or async.</td></tr><tr><td><strong>On Slot Loaded</strong></td><td>Slot Name, Slot Data (null on failure)</td><td>After every load.</td></tr><tr><td><strong>On Slot Deleted</strong></td><td>Slot Name, Success</td><td>After every delete.</td></tr></tbody></table>
+<p><strong>Is Busy</strong> is true while any async operation is still running.</p>
+<hr>
+<h2>SimpleSave Slot Data</h2>
+<p><code>USimpleSaveSlotData</code> (a <code>USaveGame</code>). It holds what one slot contains:</p>
+<ul><li><strong>Metadata</strong> (Slot Metadata)</li><li>a key/value store</li><li>the saved data of every saveable</li></ul>
+<p>Make a Blueprint child to add typed SaveGame variables of your own.</p>
+<h3>Key/value store (category <em>SimpleSave › Key-Value</em>)</h3>
+<table><thead><tr><th>Function</th><th>Description</th></tr></thead><tbody><tr><td><strong>Set Bool / Set Int / Set Float / Set String / Set Vector / Set Rotator / Set Transform</strong> (Key, Value)</td><td>Stores a value under a name. Each type has its own set of names, so an Int and a String may share one.</td></tr><tr><td><strong>Get Bool / Get Int / …</strong> (Key, Default Value) → Found, Value</td><td>Reads a value. Returns <em>Found</em> false and the default when no value of that type is stored under the name.</td></tr><tr><td><strong>Has Key</strong>, <strong>Remove Key</strong>, <strong>Rename Key</strong>, <strong>Clear Key Values</strong>, <strong>Get All Keys</strong></td><td>Housekeeping. Rename Key is handy in migrations.</td></tr></tbody></table>
+<h3>Saved objects (category <em>SimpleSave › Saveables</em>)</h3>
+<table><thead><tr><th>Function</th><th>Description</th></tr></thead><tbody><tr><td><strong>Get Saved Object Ids</strong></td><td>The ids of all saveables stored in this slot.</td></tr><tr><td><strong>Has Saved Object</strong> (Save Id)</td><td>True if the slot holds data for this id.</td></tr><tr><td><strong>Remove Saved Object</strong> (Save Id)</td><td>Drops that data, for example for an actor that no longer exists.</td></tr><tr><td><strong>Rename Saved Object</strong> (Old Id, New Id)</td><td>Moves data to a new id. Use it in a migration when a save id changes.</td></tr></tbody></table>
+<p><strong>Update Timestamp</strong> sets the metadata timestamp to now (UTC). Saving does this for you.</p>
+<hr>
+<h2>Slot Metadata</h2>
+<p><code>FSimpleSaveSlotMetadata</code>. It is stored at the start of the file, so load menus can read it without loading the game data.</p>
+<table><thead><tr><th>Field</th><th>Description</th></tr></thead><tbody><tr><td>Slot Name</td><td>The slot's name. Filled in on save.</td></tr><tr><td>Display Name</td><td>Your label for menus, for example "Chapter 2 - The Forest".</td></tr><tr><td>Timestamp</td><td>When it was saved, in UTC.</td></tr><tr><td>Playtime Seconds</td><td>Yours to fill in.</td></tr><tr><td>Screenshot Path</td><td>Yours to fill in.</td></tr><tr><td>Game Version</td><td>Yours to fill in, for example "1.0.3".</td></tr><tr><td>Save Format Version</td><td>The data layout version. Filled in on save.</td></tr></tbody></table>
+<hr>
+<h2>SimpleSave Saveable component</h2>
+<p><code>USimpleSaveableComponent</code>. Add it to any actor to make the actor saveable.</p>
+<table><thead><tr><th>Member</th><th>Description</th></tr></thead><tbody><tr><td><strong>Save Id</strong></td><td>Optional fixed id. Required for actors spawned at runtime.</td></tr><tr><td><strong>On Pre Save</strong> (event)</td><td>Fires just before the actor's SaveGame variables are captured. Copy live state into them here.</td></tr><tr><td><strong>On Post Load</strong> (event)</td><td>Fires after the actor's SaveGame variables were restored. Apply them here.</td></tr></tbody></table>
+<h2>SimpleSave Saveable interface</h2>
+<p><code>ISimpleSaveable</code>. An alternative to the component, and it can be combined with it. Actors that implement it are found automatically. Other objects need <strong>Register Saveable</strong>.</p>
+<table><thead><tr><th>Function</th><th>Description</th></tr></thead><tbody><tr><td><strong>On Pre Save</strong> / <strong>On Post Load</strong></td><td>Same as the component events.</td></tr><tr><td><strong>Get Save Id</strong></td><td>Return a fixed id, or None for the default.</td></tr></tbody></table>
+<hr>
+<h2>Project Settings › Plugins › SimpleSave</h2>
+<p><code>USimpleSaveSettings</code>, stored in <code>DefaultGame.ini</code>.</p>
+<table><thead><tr><th>Setting</th><th>Default</th><th>Description</th></tr></thead><tbody><tr><td>Save Format Version</td><td>1</td><td>Raise by one when a game update needs a migration.</td></tr><tr><td>Default Slot Name</td><td><code>SaveGame</code></td><td>Used whenever a slot name is left empty.</td></tr><tr><td>Enable Autosave</td><td>off</td><td>Saves automatically while the game runs.</td></tr><tr><td>Autosave Interval Seconds</td><td>300</td><td>Seconds between autosaves (minimum 10).</td></tr><tr><td>Autosave Slot Name</td><td><code>Autosave</code></td><td>Autosaves go here, never into the player's slot.</td></tr></tbody></table>
+<hr>
+<h2>C++ only</h2>
+<pre><code>// Async with lambdas; callbacks run on the game thread.
+void SaveToSlotAsync(const FString&amp; SlotName, USimpleSaveSlotData* SlotData, FSaveCallback OnComplete = nullptr);
+void LoadFromSlotAsync(const FString&amp; SlotName, FLoadCallback OnComplete);
+void DeleteSlotAsync(const FString&amp; SlotName, FDeleteCallback OnComplete = nullptr);
+void DoesSlotExistAsync(const FString&amp; SlotName, FExistsCallback OnComplete);
+void GetAllSlotsAsync(FSlotListCallback OnComplete);
+void GetSlotMetadataAsync(const FString&amp; SlotName, FMetadataCallback OnComplete);
+
+// Migration step as a lambda: return false to refuse the slot.
+void AddMigration(int32 FromVersion, TFunction&lt;bool(USimpleSaveSlotData&amp;)&gt; Migration);</code></pre>
+<p>Log category: <code>LogSimpleSave</code> (declared in <code>SimpleSaveLog.h</code>).</p>
+<h2>Saving rules worth knowing</h2>
+<ul><li>Only variables marked <strong>SaveGame</strong> are saved. Inside a struct, each member needs the SaveGame tick too.</li><li>Object references inside saved variables are stored as paths. A reference to an actor placed in the level survives a load. A reference to an actor spawned at runtime is not reliable; save an id of your own instead.</li><li>On saveable actors, removed variables are skipped, new ones keep their default, numeric types convert, and C++ property redirects are followed.</li></ul>
+</section>
+  </div>
+</main>
+<footer class="band"><div class="wrap">SimpleSave 1.0.0 · Copyright 2026 Geghayr. All Rights Reserved. Unreal Engine is a trademark of Epic Games, Inc.</div></footer>
+<script>
+{
+  // The guides arrive as HTML from BuildDocs.ps1; this adds section links, Copy buttons and table scrolling.
+  const slug = (t) => t.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+  const toc = document.getElementById('toc');
+  toc.textContent = '';
+  for (const [id, prefix, label] of [['quick-start', 'qs', 'Quick start'], ['api-reference', 'api', 'API reference']]) {
+    const section = document.getElementById(id);
+    const part = document.createElement('a');
+    part.className = 'part';
+    part.href = '#' + id;
+    part.textContent = label;
+    toc.appendChild(part);
+    for (const h of section.querySelectorAll('h2')) {
+      h.id = prefix + '-' + slug(h.textContent);
+      const a = document.createElement('a');
+      a.href = '#' + h.id;
+      a.textContent = h.textContent.replace(/^\d+\.\s*/, '');
+      toc.appendChild(a);
+    }
+    for (const t of section.querySelectorAll('table')) {
+      const box = document.createElement('div');
+      box.className = 'scroll';
+      t.replaceWith(box);
+      box.appendChild(t);
+    }
+    for (const pre of section.querySelectorAll('pre')) {
+      const b = document.createElement('button');
+      b.className = 'copy';
+      b.type = 'button';
+      b.textContent = 'Copy';
+      b.addEventListener('click', () => {
+        navigator.clipboard.writeText(pre.querySelector('code').textContent)
+          .then(() => { b.textContent = 'Copied'; setTimeout(() => { b.textContent = 'Copy'; }, 1500); })
+          .catch(() => { b.textContent = 'Select and copy'; });
+      });
+      pre.appendChild(b);
+    }
+  }
+  if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView();
+}
+</script>
+</body>
+</html>
