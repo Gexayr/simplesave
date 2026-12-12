@@ -1,0 +1,33 @@
+name: Deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Update the site
+        env:
+          DEPLOY_KEY: ${{ secrets.DEPLOY_KEY }}
+        run: |
+          if [ -z "$DEPLOY_KEY" ]; then
+            echo "::error::Secret DEPLOY_KEY is not set"
+            exit 1
+          fi
+          umask 077
+          printf '%s\n' "$DEPLOY_KEY" > key
+          echo "simplesave.amsoft.am ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIP1lb1Wx27/4fIPVkS7656vL0zMKXChyE7KUqoz9aiww" > known_hosts
+          # The server runs a fixed deploy script for this key
+          ssh -i key -o IdentitiesOnly=yes -o BatchMode=yes -o ConnectTimeout=20 \
+            -o StrictHostKeyChecking=yes -o UserKnownHostsFile=known_hosts \
+            root@simplesave.amsoft.am
