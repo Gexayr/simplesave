@@ -35,13 +35,36 @@ header p{font-size:18px;color:#b9c6dc;margin:0 0 22px;max-width:60ch}
 .ex{width:0;height:0;border-top:9px solid transparent;border-bottom:9px solid transparent;border-left:13px solid #fff}
 .dot{width:15px;height:15px;border-radius:50%;border:3px solid #f048b4}.dot.b{border-color:#4fb6ff}
 .ok{color:#7ee0a1;font-weight:600}
-nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
-nav .scroll{display:flex;gap:6px;padding:10px max(5vw,16px);max-width:1240px;margin:0 auto}
-nav a{flex:none;text-decoration:none;color:var(--ink);font-size:14px;padding:8px 12px;border-radius:8px;min-height:36px}
-nav a:hover,nav a:focus-visible{background:var(--panel);outline:none}
-nav a.part{font-weight:700;color:var(--link)}
-main .wrap{max-width:860px}
+.layout{max-width:1240px;margin:0 auto;display:grid;grid-template-columns:250px minmax(0,1fr);gap:clamp(32px,5vw,72px);align-items:start}
+.content{max-width:860px}
+.toc{position:sticky;top:0;max-height:100vh;overflow-y:auto;padding:24px 4px 24px 0;font-size:14px;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+.toc .bar{display:none}
+.toc .grp+.grp{margin-top:20px}
+.toc .part{display:flex;align-items:center;gap:10px;font-size:15px;font-weight:700;color:var(--ink);text-decoration:none;padding:4px 0 10px}
+.toc .part i{width:26px;height:26px;border-radius:7px;display:grid;place-items:center;background:var(--blue);color:#fff;font-style:normal;font-size:13px}
+.toc .part.api i{background:#10192b;border:1px solid #2c3a55}
+.toc ol{list-style:none;margin:0;padding:0;border-left:2px solid var(--line);margin-left:12px}
+.toc ol a{display:block;margin-left:-2px;padding:5px 10px 5px 16px;border-left:2px solid transparent;color:var(--muted);text-decoration:none;line-height:1.35;border-radius:0 8px 8px 0}
+.toc ol a:hover{color:var(--ink);background:var(--panel)}
+.toc ol a.on{color:var(--link);border-left-color:var(--blue);background:var(--panel);font-weight:600}
+.toc a:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.help{margin-top:24px;padding:14px 16px;border-radius:12px;background:var(--panel);border:1px solid var(--line);color:var(--muted);line-height:1.45}
+.help b{display:block;color:var(--ink);margin-bottom:4px}
+.help a{overflow-wrap:anywhere}
 section+section{border-top:1px solid var(--line);margin-top:56px;padding-top:24px}
+@media(max-width:999px){
+  .layout{grid-template-columns:minmax(0,1fr);gap:0}
+  .toc{z-index:5;max-height:none;overflow:visible;position:sticky;padding:0;margin:0 calc(-1 * max(5vw,16px));background:var(--bg);border-bottom:1px solid var(--line);box-shadow:0 8px 20px -16px rgba(0,0,0,.5)}
+  .toc .bar{display:flex;align-items:center;gap:10px;width:100%;min-height:52px;padding:0 max(5vw,16px);border:0;background:none;color:var(--ink);font:600 16px Inter,"Segoe UI",Arial,sans-serif;text-align:left;cursor:pointer}
+  .toc .bar:focus-visible{outline:2px solid var(--blue);outline-offset:-2px}
+  .toc .bar span{color:var(--muted);font-weight:400;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .toc .bar::after{content:"";margin-left:auto;flex:none;width:9px;height:9px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg) translateY(-3px);transition:transform .2s}
+  .toc.open .bar::after{transform:rotate(-135deg) translateY(-3px)}
+  .toc .list{display:none;position:absolute;top:100%;left:0;right:0;max-height:70vh;overflow-y:auto;padding:14px max(5vw,16px) 20px;background:var(--bg);border-top:1px solid var(--line);border-bottom:1px solid var(--line);box-shadow:0 24px 40px -12px rgba(0,0,0,.45)}
+  .toc.open .list{display:block}
+  .help{display:none}
+}
+@media(prefers-reduced-motion:reduce){.toc .bar::after{transition:none}}
 .doc h1{font-size:clamp(30px,4vw,42px);margin:24px 0 12px}
 .doc h2{font-size:26px;line-height:1.2;margin:44px 0 10px}
 .doc h3{font-size:19px;margin:30px 0 8px}
@@ -83,10 +106,18 @@ footer{color:var(--muted);font-size:14px;border-top:1px solid var(--line);margin
     </div>
   </div>
 </header>
-<nav><div class="scroll" id="toc"><a class="part" href="#quick-start">Quick start</a><a class="part" href="#api-reference">API reference</a></div></nav>
 <main class="band">
-  <div class="wrap">
-    <section class="doc" id="quick-start">
+  <div class="layout">
+    <aside class="toc" aria-label="Contents">
+      <button class="bar" id="tocbtn" type="button" aria-expanded="false" aria-controls="toclist">Contents <span id="here"></span></button>
+      <div class="list" id="toclist">
+        <div class="grp"><a class="part" href="#quick-start"><i>Q</i>Quick start</a><ol id="toc-qs"></ol></div>
+        <div class="grp"><a class="part api" href="#api-reference"><i>A</i>API reference</a><ol id="toc-api"></ol></div>
+        <div class="help"><b>Need help?</b>Write to <a href="mailto:simplesave.support@amsoft.am">simplesave.support@amsoft.am</a></div>
+      </div>
+    </aside>
+    <div class="content">
+      <section class="doc" id="quick-start">
 <h1>SimpleSave — Quick Start</h1>
 <p>SimpleSave saves and loads your game from Blueprints. You mark the variables you want saved, and SimpleSave writes them to disk on a background thread, so the game does not hitch. It reads them back, and it upgrades old saves when your game changes.</p>
 <p>This guide takes about ten minutes. For every node and setting, see the <a href="#api-reference">API Reference</a>.</p>
@@ -141,7 +172,7 @@ Saves-&gt;AddMigration(1, [](USimpleSaveSlotData&amp; Data)
 <h2>9. Things to know</h2>
 <ul><li><strong>Where saves live:</strong> on Windows, in <code>YourProject/Saved/SaveGames/&lt;Slot&gt;.sav</code> (in a packaged game, under the user's local app data folder). SimpleSave files can only be read by SimpleSave.</li><li><strong>Spawned actors</strong> need a fixed Save Id, and they must exist before you load. SimpleSave restores actors that are in the level. It does not spawn them.</li><li><strong>Saved data for an actor that is not in the level is kept.</strong> It is still in the slot, and it is still there after the next save.</li><li><strong>After Open Level</strong>, the new level's actors start fresh. Load the slot again, or call <strong>Restore Saveables</strong> with <strong>Get Current Slot Data</strong> to apply data that is already in memory.</li><li><strong>Renaming variables on a Slot Data subclass:</strong> in a packaged game, use a migration rather than a property redirect. Saveable actors are not affected by this.</li><li><strong>Problems are logged</strong> under <code>LogSimpleSave</code> in the Output Log, with the reason and what to do about it.</li></ul>
 </section>
-    <section class="doc" id="api-reference">
+      <section class="doc" id="api-reference">
 <h1>SimpleSave — API Reference</h1>
 <p>Everything SimpleSave adds, grouped the way it appears in the Blueprint action menu (search for "SimpleSave"). New here? Start with the <a href="#quick-start">Quick Start</a>.</p>
 <p><strong>Conventions used throughout</strong></p>
@@ -219,34 +250,37 @@ void AddMigration(int32 FromVersion, TFunction&lt;bool(USimpleSaveSlotData&amp;)
 <h2>Saving rules worth knowing</h2>
 <ul><li>Only variables marked <strong>SaveGame</strong> are saved. Inside a struct, each member needs the SaveGame tick too.</li><li>Object references inside saved variables are stored as paths. A reference to an actor placed in the level survives a load. A reference to an actor spawned at runtime is not reliable; save an id of your own instead.</li><li>On saveable actors, removed variables are skipped, new ones keep their default, numeric types convert, and C++ property redirects are followed.</li></ul>
 </section>
+    </div>
   </div>
 </main>
 <footer class="band"><div class="wrap">SimpleSave 1.0.0 · Copyright 2026 Geghayr. All Rights Reserved. Unreal Engine is a trademark of Epic Games, Inc.</div></footer>
 <script>
 {
-  // The guides arrive as HTML from BuildDocs.ps1; this adds section links, Copy buttons and table scrolling.
+  // The guides arrive as HTML from BuildDocs.ps1; this builds the contents, Copy buttons and table scrolling.
   const slug = (t) => t.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-  const toc = document.getElementById('toc');
-  toc.textContent = '';
-  for (const [id, prefix, label] of [['quick-start', 'qs', 'Quick start'], ['api-reference', 'api', 'API reference']]) {
+  const toc = document.querySelector('.toc');
+  const btn = document.getElementById('tocbtn');
+  const here = document.getElementById('here');
+  const wide = matchMedia('(min-width: 1000px)');
+  const links = [];
+  for (const [id, prefix] of [['quick-start', 'qs'], ['api-reference', 'api']]) {
     const section = document.getElementById(id);
-    const part = document.createElement('a');
-    part.className = 'part';
-    part.href = '#' + id;
-    part.textContent = label;
-    toc.appendChild(part);
+    const list = document.getElementById('toc-' + prefix);
     for (const h of section.querySelectorAll('h2')) {
       h.id = prefix + '-' + slug(h.textContent);
       const a = document.createElement('a');
       a.href = '#' + h.id;
-      a.textContent = h.textContent.replace(/^\d+\.\s*/, '');
-      toc.appendChild(a);
+      a.textContent = h.textContent.replace(/^\d+\.\s*/, '').replace(/\s*\(category.*\)$/, '');
+      const li = document.createElement('li');
+      li.appendChild(a);
+      list.appendChild(li);
+      links.push([h, a]);
     }
     for (const t of section.querySelectorAll('table')) {
-      const box = document.createElement('div');
-      box.className = 'scroll';
-      t.replaceWith(box);
-      box.appendChild(t);
+      const wrap = document.createElement('div');
+      wrap.className = 'scroll';
+      t.replaceWith(wrap);
+      wrap.appendChild(t);
     }
     for (const pre of section.querySelectorAll('pre')) {
       const b = document.createElement('button');
@@ -261,6 +295,30 @@ void AddMigration(int32 FromVersion, TFunction&lt;bool(USimpleSaveSlotData&amp;)
       pre.appendChild(b);
     }
   }
+
+  // On narrow screens the contents fold into a bar that opens a panel over the text.
+  const show = (on) => { toc.classList.toggle('open', on); btn.setAttribute('aria-expanded', String(on)); };
+  btn.addEventListener('click', () => show(!toc.classList.contains('open')));
+  toc.addEventListener('click', (e) => { if (e.target.closest('a')) show(false); });
+  document.addEventListener('click', (e) => { if (!toc.contains(e.target)) show(false); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && toc.classList.contains('open')) { show(false); btn.focus(); } });
+  wide.addEventListener('change', () => show(false));
+
+  // Mark the section being read.
+  let current = null;
+  const mark = () => {
+    let pick = links[0];
+    for (const l of links) if (l[0].getBoundingClientRect().top < 140) pick = l;
+    if (pick === current) return;
+    current?.[1].classList.remove('on');
+    current = pick;
+    current[1].classList.add('on');
+    here.textContent = current[1].textContent;
+    if (wide.matches) current[1].scrollIntoView({ block: 'nearest' });
+  };
+  let queued = false;
+  addEventListener('scroll', () => { if (!queued) { queued = true; requestAnimationFrame(() => { queued = false; mark(); }); } }, { passive: true });
+  mark();
   if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView();
 }
 </script>
